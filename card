@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Student ID Card Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #ececec; }
+    .container { width: 800px; margin: 30px auto; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0px 2px 12px #aaa; }
+    .controls { margin-bottom: 24px; }
+    label { font-weight: bold; margin-top: 8px; display: block; }
+    input, select { margin-bottom: 10px; padding: 6px; border-radius: 4px; }
+    #card-preview {
+      margin: 20px auto;
+      box-shadow: 0px 4px 8px #888;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: start;
+    }
+    .logo { width: 60px; height: 60px; object-fit: contain; margin-bottom: 8px; }
+    .student-photo { width: 70px; height: 80px; object-fit: cover; border: 2px solid #444; margin-bottom: 8px; }
+    .field { margin: 4px 0; font-family: inherit; }
+    .download-btn { margin-top: 18px; font-weight: bold; padding: 12px 20px; background: teal; color: #fff; border: none; border-radius: 6px; cursor: pointer;}
+    .title { margin-bottom: 18px; color: navy; font-size: 1.3em;}
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="title">Student ID Card Generator</div>
+  <form id="idForm" class="controls">
+    <label>ID Card Size (Width x Height in px)</label>
+    <select id="sizeDemo">
+      <option value="320,200">Demo 1 (320 × 200)</option>
+      <option value="400,240">Demo 2 (400 × 240)</option>
+      <option value="504,320">Demo 3 (504 × 320)</option>
+    </select>
+    <input type="number" id="width" placeholder="Width" value="320" style="width: 80px;">
+    <input type="number" id="height" placeholder="Height" value="200" style="width: 80px;">
+    
+    <label>Background Color</label>
+    <input type="color" id="bgColor" value="#f5f5f5">
+
+    <label>Organization Logo (Image)</label>
+    <input type="file" id="logoInput" accept="image/*">
+    
+    <label>Organization Name</label>
+    <input type="text" id="orgName" placeholder="School/College/University Name">
+
+    <label>Student Name</label>
+    <input type="text" id="studentName" placeholder="Full Name">
+
+    <label>Student Photo (Optional)</label>
+    <input type="file" id="photoInput" accept="image/*">
+
+    <label>Student ID Number</label>
+    <input type="text" id="studentId" placeholder="ID Number">
+
+    <label>Class/Department</label>
+    <input type="text" id="classDept" placeholder="Class/Dept">
+
+    <label>Issue Date</label>
+    <input type="date" id="issueDate">
+
+    <label>Expire Date</label>
+    <input type="date" id="expireDate">
+
+    <label>Font Family</label>
+    <select id="fontFamily">
+      <option value="Arial">Arial</option>
+      <option value="Times New Roman">Times New Roman</option>
+      <option value="Courier New">Courier New</option>
+      <option value="Georgia">Georgia</option>
+      <option value="Verdana">Verdana</option>
+    </select>
+    <label>Font Size</label>
+    <input type="number" id="fontSize" value="16" style="width:60px;">
+    <label>Font Color</label>
+    <input type="color" id="fontColor" value="#222244">
+  </form>
+  <div id="card-preview">
+    <!-- Dynamic ID Card will be rendered here -->
+  </div>
+  <button class="download-btn" id="downloadCard">Download ID Card</button>
+</div>
+
+<script>
+// utilities
+function readImage(input, callback) {
+  if(input.files && input.files[0]) {
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      callback(e.target.result);
+    }
+    reader.readAsDataURL(input.files[0]);
+  } else {
+    callback('');
+  }
+}
+
+// demo size change
+document.getElementById('sizeDemo').addEventListener('change', function() {
+  const [w, h] = this.value.split(',');
+  document.getElementById('width').value = w;
+  document.getElementById('height').value = h;
+  updateIdCard();
+});
+
+const controls = document.querySelectorAll('input,select');
+controls.forEach((ctrl) => {
+  ctrl.addEventListener('input', updateIdCard);
+  ctrl.addEventListener('change', updateIdCard);
+});
+
+// Data holders for images
+let logoData='', photoData='';
+document.getElementById('logoInput').addEventListener('change', function() {
+  readImage(this, function(data) { logoData = data; updateIdCard(); });
+});
+document.getElementById('photoInput').addEventListener('change', function() {
+  readImage(this, function(data) { photoData = data; updateIdCard(); });
+});
+
+function updateIdCard() {
+  const w = document.getElementById('width').value;
+  const h = document.getElementById('height').value;
+  const bgColor = document.getElementById('bgColor').value;
+  const orgName = document.getElementById('orgName').value;
+  const studentName = document.getElementById('studentName').value;
+  const studentId = document.getElementById('studentId').value;
+  const classDept = document.getElementById('classDept').value;
+  const issueDate = document.getElementById('issueDate').value;
+  const expireDate = document.getElementById('expireDate').value;
+  const fontSize = document.getElementById('fontSize').value+"px";
+  const fontColor = document.getElementById('fontColor').value;
+  const fontFamily = document.getElementById('fontFamily').value;
+
+  // card preview html
+  let card = `<div style="width:${w}px;height:${h}px;background:${bgColor};padding:16px;border-radius:12px;position:relative;display:flex;flex-direction:column;align-items:center;font-family:${fontFamily};font-size:${fontSize};color:${fontColor};">`;
+  if(logoData) {
+    card += `<img src="${logoData}" class="logo" alt="Logo">`;
+  }
+  card += `<div class="field"><b>${orgName || "Organization"}</b></div>`;
+
+  card += `<div style="height:5px"></div>`;
+  if(photoData) {
+    card += `<img src="${photoData}" class="student-photo" alt="Photo"><div style="height:4px"></div>`;
+  }
+  card += `<div class="field"><b>Name:</b> ${studentName||"Student Name"}</div>`;
+  card += `<div class="field"><b>ID:</b> ${studentId || "ID-XXXXXX"}</div>`;
+  card += `<div class="field"><b>Class/Dept:</b> ${classDept || ""}</div>`;
+  card += `<div class="field"><b>Issue Date:</b> ${issueDate || "yyyy-mm-dd"}</div>`;
+  card += `<div class="field"><b>Expire Date:</b> ${expireDate || "yyyy-mm-dd"}</div>`;
+  card += `</div>`;
+  document.getElementById('card-preview').innerHTML = card;
+}
+updateIdCard();
+
+// Download PNG
+document.getElementById('downloadCard').addEventListener('click', function() {
+  const cardNode = document.getElementById('card-preview').firstChild;
+  html2canvas(cardNode).then(function(canvas) {
+    var link = document.createElement('a');
+    link.download = "student_id_card.png";
+    link.href = canvas.toDataURL();
+    link.click();
+  });
+});
+
+// HTML2Canvas loader
+(function loadHtml2Canvas() {
+  var script = document.createElement('script');
+  script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
+  document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>
